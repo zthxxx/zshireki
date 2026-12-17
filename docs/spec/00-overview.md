@@ -61,5 +61,5 @@ user can:
 | --- | --- |
 | [00-architecture.md](../design/00-architecture.md) | Go package layout, Fx DI wiring, startup budget, developer & CI tooling |
 | [10-tui-rendering.md](../design/10-tui-rendering.md) | Bubble Tea v2 inline engine, quit-frame invariants, viewport state machine, highlighting |
-| [20-e2e-testing.md](../design/20-e2e-testing.md) | Isolated `e2e/` PTY + `cvt` harness, Debian/Alpine container matrix, failure artifacts |
+| [20-e2e-testing.md](../design/20-e2e-testing.md) | Isolated `e2e/` PTY + `cvt` harness, Debian/Alpine/real-frameworks container matrix, failure artifacts |
 | [30-release-and-site.md](../design/30-release-and-site.md) | GoReleaser v2, npm POSIX shim workspace, Homebrew tap PR, `unkernel` demo site |

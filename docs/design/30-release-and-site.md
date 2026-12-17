@@ -10,7 +10,7 @@ multi-platform workspace, Homebrew tap PR automation) and the browser-based
 git tag vX.Y.Z
       │
       ▼
-GitHub Actions: test + lint + Debian/Alpine E2E
+GitHub Actions: test + lint + Debian/Alpine/real-frameworks E2E
       │
       ▼
 GoReleaser v2 (.goreleaser.yaml)

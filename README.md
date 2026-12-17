@@ -421,7 +421,7 @@ task setup      # Install dev tools and lefthook git hooks
 task build      # Build static binary to bin/zshireki
 task lint       # Run architectural guards, golangci-lint v2, and markdownlint
 task test:unit  # Run unit tests with race detector
-task test:e2e   # Run isolated Debian + Alpine Docker PTY E2E suites
+task test:e2e   # Run isolated Debian + Alpine + real-frameworks Docker PTY E2E suites
 task check      # Full quality gate: fmt -> lint -> test
 ```
 

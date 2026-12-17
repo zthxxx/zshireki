@@ -78,7 +78,8 @@ container):
 | Container Base | C Library | Verified Target |
 | --- | --- | --- |
 | Debian (`debian:bookworm-slim` + `zsh` + `curl`) | glibc | Standard Linux desktop/server environments; installer run by `zsh` with `curl` |
-| Alpine (`alpine:3` + `zsh`) | musl | Minimal containers, Alpine, OpenWrt-class static compatibility; installer run by `zsh` with BusyBox `wget`; root pass installs into `/usr/local/bin` |
+| Alpine (`alpine:3` + `zsh`) | musl | Minimal containers, Alpine, OpenWrt-class static compatibility; installer run by `zsh` with BusyBox `wget`; root pass installs into `/usr/local/bin`; an OpenWrt-style `/etc/profile.d` script prints a banner and resets `HOME`, `PATH` and `HISTFILE` in every login shell |
+| Frameworks (`debian:bookworm-slim` + pinned Oh My Zsh, zinit, zinit v3.17.1, antigen, their plugins, legacy zsh-history-enquirer v1.3.2) | glibc | Real plugin frameworks; runs only `TestS16_*` / `TestS17_*`, with `SYS_PTRACE` for `strace`; the pins live in `e2e/frameworks/Dockerfile` and nothing is fetched at test time |
 
 This verifies in one pass that:
 
@@ -113,6 +114,9 @@ under a per-test artifact directory (uploaded on CI failure):
 | Input hygiene | `Home`/`End` jump list (not cursor); `Ctrl+D` no-op on empty; `F1`–`F12` & unbound `Alt+<key>` never cancel; paste strips `\r`/`\n`/`\t`/`\x03`/`\x1b` |
 | `NO_COLOR` & mouse copy hygiene | `NO_COLOR=1` / `--no-color` emits 0 SGR bytes; no trailing right-padding spaces; zero idle bytes after render |
 | Adaptive footer | `width < 64` hides right hint; `height <= 10` or `H_list <= 4` hides entire footer |
+| Hostile login profile | On Alpine the system profile really resets `HOME`/`PATH`/`HISTFILE`; sessions still see their isolated `HOME`, history and binary, and the login banner is cleared |
+| Real frameworks (`S16`) | Legacy migration (Oh My Zsh plugin entry with the npm postinstall link, `zinit light`, `zinit ice … pick` + `light`, zinit turbo `for` block next to turbo-loaded Oh My Zsh `key-bindings`, `antigen bundle`, `antigen bundles` heredoc) and fresh installs (Oh My Zsh, zinit, zinit v3.17.1, antigen): framework syntax written, legacy entries no longer active, re-run idempotent, `Ctrl+R` opens zshireki and inserts after deferred loads settle; fresh installs restored byte for byte by `uninstall-self` |
+| Real-framework startup forks (`S17`) | `strace -f` clone/fork count of `zsh -i -c exit` with and without the zshireki block is never higher with it, for Oh My Zsh, zinit, zinit v3.17.1, antigen and no framework |
 | Install script (`install.sh`) | Run by `zsh`; stable / beta / pinned resolution against a local release server; drafts skipped; redirect and Atom fallbacks; checksum mismatch leaves the install untouched; bin directory chosen from `PATH` (`~/.local/bin`, `~/bin` only, `/usr/local/bin` for root) with no `PATH` line in `~/.zshrc`; no usable directory prints `PATH` and installs nothing; `--bin-dir` off `PATH` warns; 2.0.0 `~/.zshireki` layout migrated; login `zsh` finds the binary and `Ctrl+R` works; re-run upgrades without duplicate blocks; setup exit `3` propagated |
 
 ## `act`-Compatible CI Execution

@@ -176,7 +176,7 @@ tasks:
       - go test -c -trimpath -o "bin/harness-linux-{{.E2E_ARCH}}.test" .
 
   test:e2e:one:
-    desc: "Build and run a single isolated E2E container target (usage: task test:e2e:one TARGET=debian|alpine [ARCH=arm64|amd64])"
+    desc: "Build and run a single isolated E2E container target (usage: task test:e2e:one TARGET=debian|alpine|frameworks [ARCH=arm64|amd64])"
     requires:
       vars: [TARGET]
     vars:
@@ -194,7 +194,7 @@ tasks:
           ARCH: "{{.E2E_ARCH}}"
 
   test:e2e:
-    desc: Run all isolated E2E targets serially (debian, alpine)
+    desc: Run all isolated E2E targets serially (debian, alpine, frameworks)
     vars:
       E2E_ARCH: "{{.ARCH | default .HOST_ARCH}}"
     cmds:
@@ -211,6 +211,10 @@ tasks:
       - task: ci:e2e:run
         vars:
           TARGET: alpine
+          ARCH: "{{.E2E_ARCH}}"
+      - task: ci:e2e:run
+        vars:
+          TARGET: frameworks
           ARCH: "{{.E2E_ARCH}}"
 
   test:
@@ -261,7 +265,7 @@ tasks:
       - go build -trimpath -ldflags "{{.LDFLAGS}}" -o {{.BUILD_DIR}}/{{.APP_NAME}}-${GOOS}-${GOARCH} ./cmd/zshireki
 
   ci:e2e:run:
-    desc: "CI — build content-addressed E2E container image and run real zsh -il + Ctrl+R harness (usage: TARGET=debian|alpine task ci:e2e:run)"
+    desc: "CI — build content-addressed E2E container image and run real zsh -il + Ctrl+R harness (usage: TARGET=debian|alpine|frameworks task ci:e2e:run)"
     requires:
       vars: [TARGET]
     vars:
@@ -331,7 +335,17 @@ tasks:
         }
         trap cleanup EXIT
 
-        cid=$(docker create \
+        # The frameworks image only adds real plugin frameworks to a Debian base,
+        # so it runs just the real-framework scenarios; their fork counts need ptrace.
+        TEST_RUN=""
+        EXTRA_CAPS=""
+        if [ "{{.TARGET}}" = "frameworks" ]; then
+          TEST_RUN='^TestS1[67]_'
+          EXTRA_CAPS="--cap-add=SYS_PTRACE"
+        fi
+
+        # EXTRA_CAPS stays unquoted: it is empty or a single flag.
+        cid=$(docker create $EXTRA_CAPS \
           --platform "linux/{{.E2E_ARCH}}" \
           -e E2E_TARGET="{{.TARGET}}" \
           -e E2E_BINARY="/usr/local/bin/zshireki" \
@@ -356,6 +370,10 @@ tasks:
 
         docker start "$cid" >/dev/null
         rc=0
+        if [ -n "$TEST_RUN" ]; then
+          docker exec "$cid" /e2e/harness.test -test.v -test.count=1 -test.run "$TEST_RUN" || rc=$?
+          exit "$rc"
+        fi
         docker exec "$cid" /e2e/harness.test -test.v -test.count=1 || rc=$?
         # Second pass as root: the installer must pick /usr/local/bin for root users.
         docker exec -u root -e E2E_ALLOW_SYSTEM_WRITES=1 "$cid" /e2e/harness.test -test.v -test.count=1 -test.run '^TestS09_InstallerRoot' || rc=$?

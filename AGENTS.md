@@ -110,8 +110,8 @@ task build                # Build static binary -> bin/zshireki
 task build:linux          # Cross-compile static Linux binary (ARCH=arm64|amd64)
 task build:verify-static  # Verify static linkage and module isolation
 task test:unit            # go test -race -count=1 -coverprofile=coverage.out ./...
-task test:e2e             # Run Debian + Alpine Docker PTY E2E suites
-task test:e2e:one TARGET=alpine   # Run one E2E target
+task test:e2e             # Run Debian + Alpine + real-frameworks Docker PTY E2E suites
+task test:e2e:one TARGET=alpine   # Run one E2E target (debian | alpine | frameworks)
 task check                # Full local gate: fmt -> lint -> test
 task act:ci               # Simulate GitHub Actions CI locally via act
 task site:image           # Build linux/arm64 binary + offline unkernel image
@@ -150,5 +150,5 @@ Read the relevant specification and design document before modifying a layer:
 
 - [docs/design/00-architecture.md](docs/design/00-architecture.md) — Package layout, Fx wiring, fast-path dispatch, tooling
 - [docs/design/10-tui-rendering.md](docs/design/10-tui-rendering.md) — Bubble Tea v2 inline engine, viewport state machine, quit-frame guard
-- [docs/design/20-e2e-testing.md](docs/design/20-e2e-testing.md) — Isolated `e2e/` PTY + `cvt` harness, Debian/Alpine matrix, failure artifacts
+- [docs/design/20-e2e-testing.md](docs/design/20-e2e-testing.md) — Isolated `e2e/` PTY + `cvt` harness, Debian/Alpine/real-frameworks matrix, failure artifacts
 - [docs/design/30-release-and-site.md](docs/design/30-release-and-site.md) — GoReleaser v2, npm POSIX shim, Homebrew tap PR, `unkernel` site
